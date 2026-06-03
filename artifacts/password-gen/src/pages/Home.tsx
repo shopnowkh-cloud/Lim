@@ -180,7 +180,7 @@ export default function Home() {
               <CardContent className="p-6 sm:p-8 flex flex-col gap-6 relative">
                 
                 {/* Password Input / Display */}
-                <div className="relative group">
+                <div className="flex flex-col gap-3">
                   <Input
                     type="text"
                     value={displayPassword}
@@ -189,39 +189,46 @@ export default function Home() {
                     className="font-mono text-2xl sm:text-3xl lg:text-4xl h-auto py-6 sm:py-8 px-4 bg-black/40 border-primary/20 focus-visible:ring-primary/50 break-all text-center tracking-wider rounded-xl transition-all shadow-inner"
                     data-testid="input-password"
                   />
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button 
-                      size="icon" 
-                      variant="ghost" 
-                      className="hover:bg-primary/20 hover:text-primary rounded-lg"
-                      onClick={handleCopy}
-                      data-testid="button-copy"
-                    >
-                      <AnimatePresence mode="wait" initial={false}>
-                        {isCopied ? (
-                          <motion.div
-                            key="check"
-                            initial={{ scale: 0.5, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.5, opacity: 0 }}
-                            transition={{ duration: 0.15 }}
-                          >
-                            <ShieldCheck className="size-5 text-primary" />
-                          </motion.div>
-                        ) : (
-                          <motion.div
-                            key="copy"
-                            initial={{ scale: 0.5, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.5, opacity: 0 }}
-                            transition={{ duration: 0.15 }}
-                          >
-                            <Copy className="size-5" />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </Button>
-                  </div>
+                  <Button
+                    onClick={handleCopy}
+                    disabled={!displayPassword}
+                    variant={isCopied ? "default" : "outline"}
+                    size="lg"
+                    className={`w-full h-12 rounded-xl gap-2 text-base font-semibold transition-all duration-200 ${
+                      isCopied
+                        ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                        : "border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/60"
+                    }`}
+                    data-testid="button-copy"
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      {isCopied ? (
+                        <motion.div
+                          key="check"
+                          className="flex items-center gap-2"
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.8, opacity: 0 }}
+                          transition={{ duration: 0.15 }}
+                        >
+                          <ShieldCheck className="size-5" />
+                          Copied!
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="copy"
+                          className="flex items-center gap-2"
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.8, opacity: 0 }}
+                          transition={{ duration: 0.15 }}
+                        >
+                          <Copy className="size-5" />
+                          Copy Password
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </Button>
                 </div>
 
                 {/* Strength Meter */}
