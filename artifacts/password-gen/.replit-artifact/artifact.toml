@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Random Password Generator"
+version = "1.0.0"
+id = "artifacts/password-gen"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25199
+
+[services.development]
+run = "pnpm --filter @workspace/password-gen run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/password-gen", "run", "build" ]
+publicDir = "artifacts/password-gen/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25199"
+BASE_PATH = "/"

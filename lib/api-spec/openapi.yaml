@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Random Password Generator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: password
+    description: Password generation operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,89 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /password/generate:
+    get:
+      operationId: generatePassword
+      tags: [password]
+      summary: Generate a random password
+      description: Generates a random password with configurable options
+      parameters:
+        - name: length
+          in: query
+          schema:
+            type: integer
+            default: 16
+            minimum: 4
+            maximum: 128
+        - name: uppercase
+          in: query
+          schema:
+            type: boolean
+            default: true
+        - name: lowercase
+          in: query
+          schema:
+            type: boolean
+            default: true
+        - name: numbers
+          in: query
+          schema:
+            type: boolean
+            default: true
+        - name: symbols
+          in: query
+          schema:
+            type: boolean
+            default: true
+      responses:
+        "200":
+          description: Generated password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedPassword"
+        "400":
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /password/strength:
+    post:
+      operationId: checkStrength
+      tags: [password]
+      summary: Check password strength
+      description: Analyzes the strength of a given password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordInput"
+      responses:
+        "200":
+          description: Password strength analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordStrength"
+
+  /password/history:
+    get:
+      operationId: getPasswordHistory
+      tags: [password]
+      summary: Get recent generation stats
+      description: Returns aggregated stats about recent password generations
+      responses:
+        "200":
+          description: Password generation stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +119,96 @@ components:
       required:
         - status
 
+    GeneratedPassword:
+      type: object
+      properties:
+        password:
+          type: string
+        length:
+          type: integer
+        strength:
+          type: string
+          enum: [weak, fair, good, strong, very-strong]
+        score:
+          type: integer
+        entropy:
+          type: number
+      required:
+        - password
+        - length
+        - strength
+        - score
+        - entropy
+
+    PasswordInput:
+      type: object
+      properties:
+        password:
+          type: string
+      required:
+        - password
+
+    PasswordStrength:
+      type: object
+      properties:
+        strength:
+          type: string
+          enum: [weak, fair, good, strong, very-strong]
+        score:
+          type: integer
+        entropy:
+          type: number
+        feedback:
+          type: array
+          items:
+            type: string
+        crackTime:
+          type: string
+      required:
+        - strength
+        - score
+        - entropy
+        - feedback
+        - crackTime
+
+    PasswordStats:
+      type: object
+      properties:
+        totalGenerated:
+          type: integer
+        avgLength:
+          type: number
+        popularLength:
+          type: integer
+        strengthDistribution:
+          type: object
+          properties:
+            weak:
+              type: integer
+            fair:
+              type: integer
+            good:
+              type: integer
+            strong:
+              type: integer
+            very-strong:
+              type: integer
+          required:
+            - weak
+            - fair
+            - good
+            - strong
+            - very-strong
+      required:
+        - totalGenerated
+        - avgLength
+        - popularLength
+        - strengthDistribution
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
